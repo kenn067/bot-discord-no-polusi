@@ -1,0 +1,199 @@
+const {
+    Client,
+    GatewayIntentBits,
+    EmbedBuilder
+} = require('discord.js');
+
+const client = new Client({
+    intents: [
+        GatewayIntentBits.Guilds,
+        GatewayIntentBits.GuildMessages,
+        GatewayIntentBits.MessageContent
+    ]
+});
+
+// ================= TOKEN BOT =================
+const TOKEN = 'MTUwNzU4ODAzMzMyOTg4OTI5MA.GzYuSJ.LwtPdwoelglmAUq9Rwvj-2wEsOFUZ13upL739w';
+
+// ================= PREFIX =================
+const PREFIX = '!';
+
+// ================= DATA IDE =================
+const craftIdeas = [
+    {
+        title: 'Pot Tanaman dari Botol Plastik',
+        description: 'Gunakan botol bekas minuman lalu cat dengan warna menarik.',
+        difficulty: 'Mudah'
+    },
+    {
+        title: 'Tempat Pensil dari Gelas Plastik',
+        description: 'Hias gelas plastik bekas memakai stiker dan kain flanel.',
+        difficulty: 'Mudah'
+    },
+    {
+        title: 'Lampu Hias dari Sendok Plastik',
+        description: 'Susun sendok plastik menjadi bentuk bunga untuk lampu dekorasi.',
+        difficulty: 'Sedang'
+    },
+    {
+        title: 'Dompet Mini dari Bungkus Plastik',
+        description: 'Gunakan bungkus snack atau deterjen bekas menjadi dompet kecil.',
+        difficulty: 'Sedang'
+    },
+    {
+        title: 'Mini Vertical Garden',
+        description: 'Botol plastik bekas disusun menjadi taman vertikal mini.',
+        difficulty: 'Sedang'
+    },
+    {
+        title: 'Organizer Meja dari Botol Shampoo',
+        description: 'Botol shampoo bekas diubah menjadi tempat alat tulis.',
+        difficulty: 'Mudah'
+    }
+];
+
+// ================= TIPS =================
+const recycleTips = [
+    'Pisahkan sampah plastik sebelum dibuang.',
+    'Gunakan kembali botol plastik yang masih layak.',
+    'Kurangi penggunaan plastik sekali pakai.',
+    'Cuci plastik sebelum didaur ulang.',
+    'Gunakan tote bag agar lebih ramah lingkungan.'
+];
+
+// ================= QUIZ =================
+const quizQuestions = [
+    {
+        question: 'Apa manfaat mendaur ulang plastik?',
+        answer: 'Mengurangi sampah'
+    },
+    {
+        question: 'Botol plastik bekas bisa dijadikan apa?',
+        answer: 'Pot tanaman'
+    },
+    {
+        question: 'Apa yang dilakukan sebelum plastik didaur ulang?',
+        answer: 'Dicuci'
+    }
+];
+
+// ================= BOT READY =================
+client.once('ready', () => {
+    console.log(`✅ Bot aktif sebagai ${client.user.tag}`);
+});
+
+// ================= MESSAGE COMMAND =================
+client.on('messageCreate', async (message) => {
+
+    if (message.author.bot) return;
+    if (!message.content.startsWith(PREFIX)) return;
+
+    const args = message.content
+        .slice(PREFIX.length)
+        .trim()
+        .split(/ +/);
+
+    const command = args.shift().toLowerCase();
+
+    // ================= HELP =================
+    if (command === 'help') {
+
+        const embed = new EmbedBuilder()
+            .setTitle('📚 Daftar Command')
+            .setDescription(
+                '`!help` → daftar command\n' +
+                '`!ide` → ide kerajinan random\n' +
+                '`!tips` → tips daur ulang\n' +
+                '`!quiz` → quiz lingkungan\n' +
+                '`!kategori` → kategori kerajinan'
+            )
+            .setColor(0x00AE86);
+
+        return message.reply({
+            embeds: [embed]
+        });
+    }
+
+    // ================= IDE =================
+    if (command === 'ide') {
+
+        const randomIdea =
+            craftIdeas[Math.floor(Math.random() * craftIdeas.length)];
+
+        const embed = new EmbedBuilder()
+            .setTitle(`♻️ ${randomIdea.title}`)
+            .setDescription(randomIdea.description)
+            .addFields({
+                name: 'Tingkat Kesulitan',
+                value: randomIdea.difficulty,
+                inline: true
+            })
+            .setFooter({
+                text: 'Tetap kreatif dan ramah lingkungan 🌱'
+            })
+            .setColor(0x57F287);
+
+        return message.reply({
+            embeds: [embed]
+        });
+    }
+
+    // ================= TIPS =================
+    if (command === 'tips') {
+
+        const randomTip =
+            recycleTips[Math.floor(Math.random() * recycleTips.length)];
+
+        const embed = new EmbedBuilder()
+            .setTitle('💡 Tips Daur Ulang')
+            .setDescription(randomTip)
+            .setColor(0xF1C40F);
+
+        return message.reply({
+            embeds: [embed]
+        });
+    }
+
+    // ================= QUIZ =================
+    if (command === 'quiz') {
+
+        const randomQuiz =
+            quizQuestions[Math.floor(Math.random() * quizQuestions.length)];
+
+        const embed = new EmbedBuilder()
+            .setTitle('❓ Quiz Lingkungan')
+            .setDescription(randomQuiz.question)
+            .addFields({
+                name: 'Jawaban',
+                value: `||${randomQuiz.answer}||`
+            })
+            .setColor(0xE67E22);
+
+        return message.reply({
+            embeds: [embed]
+        });
+    }
+
+    // ================= KATEGORI =================
+    if (command === 'kategori') {
+
+        const embed = new EmbedBuilder()
+            .setTitle('🧩 Kategori Kerajinan')
+            .setDescription(
+                '🌿 Pot Tanaman\n' +
+                '🖊️ Tempat Pensil\n' +
+                '🏠 Dekorasi Rumah\n' +
+                '💡 Lampu Hias\n' +
+                '📦 Organizer Meja'
+            )
+            .setColor(0x3498DB);
+
+        return message.reply({
+            embeds: [embed]
+        });
+    }
+
+});
+
+// ================= LOGIN BOT =================
+client.login(TOKEN);
